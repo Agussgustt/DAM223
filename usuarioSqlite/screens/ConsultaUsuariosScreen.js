@@ -1,16 +1,34 @@
-import React from 'react';
-import {SafeAreaView,View,Text,FlatList,StyleSheet, Pressable
+import React, { useState, useCallback } from 'react';
+import {SafeAreaView,View,Text,FlatList,StyleSheet, Pressable, Alert
 } from 'react-native';
-import {router} from 'expo-router';
+import {router, useFocusEffect } from 'expo-router';
+import { obtenerUsuarios } from '../services/usuarioService';
 
 export default function ConsultaUsuariosScreen() {
+  const [usuarios, setUsuarios] = useState([]);
 
-  const usuarios = [
-    { id: '1', nombre: 'Isay Guerra', edad: 22 },
-    { id: '2', nombre: 'Ana López', edad: 19 },
-    { id: '3', nombre: 'Carlos Gonzalez', edad: 25 },
-  ];
+  useFocusEffect(
+    useCallback(() => {
+      let activo = true;
 
+      const cargarDatos = async () => {
+        try {
+          const lista = await obtenerUsuarios();
+          if (activo) {
+            setUsuarios(lista);
+          }
+        } catch (error) {
+          Alert.alert('Error', error.message);
+        }
+      };
+
+      cargarDatos();
+
+      return () => {
+        activo = false;
+      };
+    }, [])
+  );
 
   const renderTarjeta = ({ item }) => (
 

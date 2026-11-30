@@ -1,16 +1,37 @@
-import React, { useState } from 'react';
-import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,} from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-
+import React, { useState, useEffect } from 'react';
+import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,Alert} from 'react-native';
+import { useLocalSearchParams, router } from 'expo-router';
+import { actualizarUsuario as guardarCambiosUsuario } from '../services/usuarioService';
 
 export default function ActualizarUsuarioScreen() {
+  const params = useLocalSearchParams();
+  const idUsuario = params?.id;
+  const nombreInicial = params?.nombre ? String(params.nombre) : '';
+  const edadInicial = params?.edad ? String(params.edad) : '';
 
-  const params = useLocalSearchParams;
-  
-    const [nombre, setNombre] = useState(params.nombre);
-    const [edad, setEdad] = useState(params.edad);
-    const actualizarUsuario=()=>{};
+  const [nombre, setNombre] = useState(nombreInicial);
+  const [edad, setEdad] = useState(edadInicial);
+  const [guardando, setGuardando] = useState(false);
 
+  useEffect(() => {
+    setNombre(nombreInicial);
+    setEdad(edadInicial);
+  }, [idUsuario, nombreInicial, edadInicial]);
+
+  const handleGuardarCambios = async () => {
+    if (guardando) return;
+
+    try {
+      setGuardando(true);
+      await guardarCambiosUsuario(idUsuario, { nombre, edad });
+      Alert.alert('Éxito', 'Usuario actualizado correctamente.');
+      router.replace('/consulta');
+    } catch (error) {
+      Alert.alert('Error', error.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
 
 
 
@@ -48,7 +69,8 @@ export default function ActualizarUsuarioScreen() {
 
         <Pressable
           style={styles.boton}
-          onPress={actualizarUsuario}
+          onPress={handleGuardarCambios}
+          disabled={guardando}
         >
           <Text style={styles.textoBoton}>
             Guardar cambios

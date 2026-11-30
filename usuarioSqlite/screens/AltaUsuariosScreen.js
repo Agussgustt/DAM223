@@ -1,19 +1,33 @@
 import React, { useState } from 'react';
-import {View,SafeAreaView,Text,TextInput,Pressable,StyleSheet,} from 'react-native';
+import {View,SafeAreaView,Text,TextInput,Pressable,StyleSheet, Alert} from 'react-native';
+import { router } from 'expo-router';
+import { crearUsuario } from '../services/usuarioService';
 
-
-
-export default function App() {
-
-
+export default function AltaUsuariosScreen() {
   const [nombre, setNombre] = useState('');
   const [edad, setEdad] = useState('');
+  const [guardando, setGuardando] = useState(false);
+
+  const handleAgregarUsuario = async () => {
+    if (guardando) return;
+
+    try {
+      setGuardando(true);
+      await crearUsuario({ nombre, edad });
+      setNombre('');
+      setEdad('');
+      Alert.alert('Éxito', 'Usuario guardado correctamente.');
+      router.push('/consulta');
+    } catch (error) {
+      Alert.alert('Error', error.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
-
       <View style={styles.card}>
-
         <Text style={styles.titulo}>
           Registro de Usuarios
         </Text>
@@ -33,14 +47,16 @@ export default function App() {
           onChangeText={setEdad}
         />
 
-        <Pressable style={styles.boton}>
+        <Pressable
+          style={[styles.boton, guardando && { opacity: 0.6 }]}
+          onPress={handleAgregarUsuario}
+          disabled={guardando}
+        >
           <Text style={styles.textoBoton}>
-            Agregar Usuario
+            {guardando ? 'Guardando...' : 'Agregar Usuario'}
           </Text>
         </Pressable>
-
       </View>
-
     </SafeAreaView>
   );
 }
