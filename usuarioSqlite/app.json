@@ -20,7 +20,8 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.agustguss.repa2"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -29,6 +30,16 @@
       "expo-router",
       "expo-status-bar",
       "expo-sqlite"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7a19ebb4-c1ab-413c-a40d-3c48da42c9b1"
+      }
+    }
   }
 }
